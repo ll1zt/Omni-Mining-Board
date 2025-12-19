@@ -1,0 +1,19 @@
+{
+  "identifier": "com.iuglla.omni.mining",
+  "version": "1.0.0",
+  "category": "translate",
+  "name": "Omni-Mining Board",
+  "summary": "将选中的文本一键发送到 Omni-Mining Board 收集箱",
+  "author": "iuglla",
+  "icon": "205",
+  "minBobVersion": "1.8.0",
+  "options": [
+    {
+      "identifier": "apiUrl",
+      "type": "text",
+      "title": "API 地址",
+      "defaultValue": "http://localhost:5001/api/add",
+      "desc": "Omni-Mining Board 的添加接口地址"
+    }
+  ]
+}
