@@ -1,0 +1,38 @@
+body {
+  background-color: #fbfbfa;
+  color: #44403c;
+}
+.fade-out {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-shadow {
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.02),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+}
+.card-shadow-hover {
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.05),
+    0 10px 10px -5px rgba(0, 0, 0, 0.01);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin 1.5s linear infinite;
+}
+.prose p {
+  margin-bottom: 0.8em;
+}
+.prose ul {
+  list-style-type: disc;
+  padding-left: 1.2em;
+  margin-bottom: 0.8em;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

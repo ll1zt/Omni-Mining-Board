@@ -38,7 +38,8 @@ DEFAULT_CONFIG = {
     "KEY_PREV": os.getenv("KEY_PREV", "k,ArrowLeft"),
     "KEY_ARCHIVE": os.getenv("KEY_ARCHIVE", "Enter"),
     "KEY_ZEN_MODE": os.getenv("KEY_ZEN_MODE", "z,Z"),
-    "AI_PROMPT_TEMPLATE": os.getenv("AI_PROMPT_TEMPLATE", "你是一个日语学习助手。请针对单词「{word}」：\n1. 给出简短的中文含义。\n2. 生成 3 个日语例句（短句、长句、复杂句）。\n\n请严格按照以下 JSON 格式返回：\n{{\n    \"meaning\": \"中文含义\",\n    \"sentences\": [\"例句1\", \"例句2\", \"例句3\"]\n}}")
+    "AI_PROMPT_JA": "你是一个日语学习助手。请针对单词「{word}」：\n1. 给出简短的中文含义。\n2. 生成 3 个日语例句（短句、长句、复杂句）。\n\n请严格按照以下 JSON 格式返回：\n{{\n    \"meaning\": \"中文含义\",\n    \"sentences\": [\"例句1\", \"例句2\", \"例句3\"]\n}}",
+    "AI_PROMPT_EN": "You are an English learning assistant. For the word \"{word}\":\n1. Provide a concise Chinese meaning.\n2. Generate 3 English example sentences (simple, intermediate, complex).\n\nReturn strictly in this JSON format:\n{{\n    \"meaning\": \"Chinese meaning\",\n    \"sentences\": [\"Sentence 1\", \"Sentence 2\", \"Sentence 3\"]\n}}"
 }
 
 CONFIG = DEFAULT_CONFIG.copy()
@@ -52,11 +53,37 @@ def init_ai_client():
     else:
         client = None
 
+def detect_language(text: str) -> str:
+    # 简单识别逻辑：含有假名则判定为日语
+    if re.search(r'[\u3040-\u309F\u30A0-\u30FF]', text):
+        return "ja"
+    # 全是英文/数字/符号判定为英语
+    if re.match(r'^[\x00-\x7F\s]+$', text):
+        return "en"
+    return "ja"  # 默认兜底日语
+
 async def init_db():
     async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute("CREATE TABLE IF NOT EXISTS mining_items (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, content TEXT, meaning TEXT, examples TEXT, status TEXT DEFAULT 'queued', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)")
+        # 创建基础表
+        await db.execute("""CREATE TABLE IF NOT EXISTS mining_items 
+                         (id INTEGER PRIMARY KEY AUTOINCREMENT, 
+                          type TEXT, 
+                          content TEXT, 
+                          meaning TEXT, 
+                          examples TEXT, 
+                          status TEXT DEFAULT 'queued', 
+                          lang TEXT DEFAULT 'ja', 
+                          created_at DATETIME DEFAULT CURRENT_TIMESTAMP)""")
         await db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
         
+        # 检查是否需要迁移（增加 lang 字段）
+        async with db.execute("PRAGMA table_info(mining_items)") as cursor:
+            columns = [row[1] for row in await cursor.fetchall()]
+            if 'lang' not in columns:
+                await db.execute("ALTER TABLE mining_items ADD COLUMN lang TEXT DEFAULT 'ja'")
+                logger.info("Database migrated: added 'lang' column.")
+
+        # 加载配置
         async with db.execute("SELECT key, value FROM settings") as cursor:
             async for key, value in cursor:
                 if key in CONFIG:
@@ -65,10 +92,12 @@ async def init_db():
         await db.commit()
     init_ai_client()
 
-async def process_word_with_ai(word: str):
+async def process_word_with_ai(word: str, lang: str):
     if not client: return None
     try:
-        prompt = CONFIG["AI_PROMPT_TEMPLATE"].replace("{word}", word).replace("\\n", "\n")
+        prompt_tmpl = CONFIG.get(f"AI_PROMPT_{lang.upper()}", CONFIG["AI_PROMPT_JA"])
+        prompt = prompt_tmpl.replace("{word}", word).replace("\\n", "\n")
+        
         response = await client.chat.completions.create(
             model=CONFIG["AI_MODEL"],
             messages=[{"role": "user", "content": prompt}],
@@ -97,18 +126,19 @@ async def update_item_status(item_id, status, meaning=None, examples=None):
 async def queue_worker():
     logger.info("🚀 Background Worker Started")
     while True:
-        item_id, text = await processing_queue.get()
+        item_id, text, lang = await processing_queue.get()
         try:
             await update_item_status(item_id, 'processing')
-            if len(text.strip()) > 15 or re.search(r"[。！？.!?、,]", text):
+            # 如果是长句或带标点，直接存为 pending
+            if len(text.strip()) > 20 or re.search(r"[。！？.!?、,]", text):
                 await update_item_status(item_id, 'pending', examples=[text])
             else:
-                ai_result = await process_word_with_ai(text)
+                ai_result = await process_word_with_ai(text, lang)
                 if ai_result:
                     await update_item_status(item_id, 'pending', meaning=ai_result.get('meaning'), examples=ai_result.get('sentences'))
                 else:
                     await update_item_status(item_id, 'error', meaning="AI生成失败")
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(1.0)
         except Exception as e: logger.error(f"Worker Error: {e}")
         finally: processing_queue.task_done()
 
@@ -116,14 +146,15 @@ async def queue_worker():
 async def lifespan(app: FastAPI):
     await init_db()
     async with aiosqlite.connect(DB_PATH) as db:
-        async with db.execute("SELECT id, content FROM mining_items WHERE status IN ('queued', 'processing')") as cursor:
-            async for row in cursor: await processing_queue.put((row[0], row[1]))
+        async with db.execute("SELECT id, content, lang FROM mining_items WHERE status IN ('queued', 'processing')") as cursor:
+            async for row in cursor: await processing_queue.put((row[0], row[1], row[2]))
     
     worker_task = asyncio.create_task(queue_worker())
     yield
     worker_task.cancel()
 
 app = FastAPI(lifespan=lifespan)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 class AddItemRequest(BaseModel): text: str
@@ -135,12 +166,28 @@ async def read_root(request: Request):
     return templates.TemplateResponse("index.html", {"request": request, "shortcuts": shortcuts})
 
 @app.get("/api/items")
-async def get_items(status: str = "pending", page: int = 1, limit: int = 20):
+async def get_items(status: str = "pending", lang: str = "all", page: int = 1, limit: int = 20):
     offset = (page - 1) * limit
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
-        query = "SELECT * FROM mining_items WHERE status != 'archived' ORDER BY created_at DESC LIMIT ? OFFSET ?" if status == 'pending' else "SELECT * FROM mining_items WHERE status = 'archived' ORDER BY created_at DESC LIMIT ? OFFSET ?"
-        async with db.execute(query, (limit, offset)) as cursor:
+        
+        conditions = []
+        params = []
+        
+        if status == 'pending':
+            conditions.append("status != 'archived'")
+        else:
+            conditions.append("status = 'archived'")
+            
+        if lang != "all":
+            conditions.append("lang = ?")
+            params.append(lang)
+            
+        where_clause = " WHERE " + " AND ".join(conditions)
+        query = f"SELECT * FROM mining_items {where_clause} ORDER BY created_at DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+        
+        async with db.execute(query, params) as cursor:
             rows = await cursor.fetchall()
     
     items = []
@@ -154,17 +201,21 @@ async def get_items(status: str = "pending", page: int = 1, limit: int = 20):
 async def add_item(item: AddItemRequest):
     text = item.text.strip()
     if not text: raise HTTPException(status_code=400)
+    
+    lang = detect_language(text)
+    
     async with aiosqlite.connect(DB_PATH) as db:
         async with db.execute("SELECT id, status FROM mining_items WHERE content = ?", (text,)) as cursor:
             existing = await cursor.fetchone()
             if existing: return {"status": "duplicate", "id": existing[0], "state": existing[1]}
         
-        is_sent = len(text) > 15 or re.search(r"[。！？.!?、,]", text)
-        async with db.execute("INSERT INTO mining_items (type, content, status) VALUES (?, ?, ?)", ('sentence' if is_sent else 'word', text, 'queued')) as cursor:
+        is_sent = len(text) > 20 or re.search(r"[。！？.!?、,]", text)
+        async with db.execute("INSERT INTO mining_items (type, content, status, lang) VALUES (?, ?, ?, ?)", 
+                             ('sentence' if is_sent else 'word', text, 'queued', lang)) as cursor:
             new_id = cursor.lastrowid
         await db.commit()
-    await processing_queue.put((new_id, text))
-    return {"status": "queued", "id": new_id}
+    await processing_queue.put((new_id, text, lang))
+    return {"status": "queued", "id": new_id, "lang": lang}
 
 @app.post("/api/archive/{item_id}")
 async def archive_item(item_id: int):
@@ -183,13 +234,13 @@ async def delete_item(item_id: int):
 @app.post("/api/regenerate/{item_id}")
 async def regenerate_item(item_id: int):
     async with aiosqlite.connect(DB_PATH) as db:
-        async with db.execute("SELECT content FROM mining_items WHERE id = ?", (item_id,)) as cursor:
+        async with db.execute("SELECT content, lang FROM mining_items WHERE id = ?", (item_id,)) as cursor:
             row = await cursor.fetchone()
             if not row: raise HTTPException(status_code=404)
-            content = row[0]
+            content, lang = row[0], row[1]
         await db.execute("UPDATE mining_items SET status = 'queued', meaning = NULL, examples = NULL WHERE id = ?", (item_id,))
         await db.commit()
-    await processing_queue.put((item_id, content))
+    await processing_queue.put((item_id, content, lang))
     return {"status": "queued"}
 
 @app.get("/api/settings")

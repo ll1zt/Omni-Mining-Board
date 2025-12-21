@@ -16,6 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}" />
     <script>
       tailwind.config = {
         theme: {
@@ -27,16 +28,7 @@
             },
             colors: {
               stone: {
-                50: "#fafaf9",
-                100: "#f5f5f4",
-                200: "#e7e5e4",
-                300: "#d6d3d1",
-                400: "#a8a29e",
-                500: "#78716c",
-                600: "#57534e",
-                700: "#44403c",
-                800: "#292524",
-                900: "#1c1917",
+                50: "#fafaf9", 100: "#f5f5f4", 200: "#e7e5e4", 300: "#d6d3d1", 400: "#a8a29e", 500: "#78716c", 600: "#57534e", 700: "#44403c", 800: "#292524", 900: "#1c1917",
               },
               paper: "#fbfbfa",
               accent: "#c2410c",
@@ -45,52 +37,13 @@
         },
       };
     </script>
-    <style>
-      body {
-        background-color: #fbfbfa;
-        color: #44403c;
-      }
-      .fade-out {
-        opacity: 0;
-        transform: scale(0.95);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-      .card-shadow {
-        box-shadow:
-          0 4px 6px -1px rgba(0, 0, 0, 0.02),
-          0 2px 4px -1px rgba(0, 0, 0, 0.02);
-      }
-      .card-shadow-hover {
-        box-shadow:
-          0 20px 25px -5px rgba(0, 0, 0, 0.05),
-          0 10px 10px -5px rgba(0, 0, 0, 0.01);
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      .animate-spin-slow {
-        animation: spin 1.5s linear infinite;
-      }
-      .prose p {
-        margin-bottom: 0.8em;
-      }
-      .prose ul {
-        list-style-type: disc;
-        padding-left: 1.2em;
-        margin-bottom: 0.8em;
-      }
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-    </style>
+    <script src="{{ url_for('static', path='js/app.js') }}"></script>
   </head>
   <body
     class="antialiased min-h-screen flex flex-col selection:bg-stone-200 selection:text-stone-900"
   >
     <div
-      x-data="miningApp()"
+      x-data='miningApp({{ shortcuts | tojson }})'
       x-init="initApp()"
       @keydown.window="handleKeydown($event)"
       class="flex-1 w-full"
@@ -103,281 +56,131 @@
         <!-- Header -->
         <div class="flex justify-between items-end mb-16">
           <div class="relative">
-            <div
-              class="absolute -left-6 -top-6 w-24 h-24 bg-stone-200/50 rounded-full blur-3xl -z-10"
-            ></div>
-            <h1
-              class="text-4xl md:text-5xl font-display text-stone-800 leading-none"
-            >
-              <span class="italic font-black tracking-tighter"
-                >Omni-Mining Board</span
-              >
+            <div class="absolute -left-6 -top-6 w-24 h-24 bg-stone-200/50 rounded-full blur-3xl -z-10"></div>
+            <h1 class="text-4xl md:text-5xl font-display text-stone-800 leading-none">
+              <span class="italic font-black tracking-tighter">Omni-Mining Board</span>
             </h1>
             <div class="flex items-center gap-3 mt-3">
               <div class="h-px w-8 bg-accent"></div>
-              <p
-                class="text-stone-400 text-[10px] font-sans font-bold tracking-[0.2em] uppercase"
-              >
-                Contextual • Language • Collection
-              </p>
+              <p class="text-stone-400 text-[10px] font-sans font-bold tracking-[0.2em] uppercase">Contextual • Language • Collection</p>
             </div>
           </div>
 
           <div class="flex gap-3 pb-2">
-            <button
-              @click="openSettingsModal()"
-              class="p-2 rounded-full bg-white border border-stone-200 hover:bg-stone-50 transition shadow-sm text-stone-400 hover:text-stone-600"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.756 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
+            <button @click="openSettingsModal()" class="p-2 rounded-full bg-white border border-stone-200 hover:bg-stone-50 transition shadow-sm text-stone-400 hover:text-stone-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.756 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </button>
-            <button
-              x-show="currentTab === 'pending' && items.length > 0"
-              @click="enterFocusMode()"
-              class="flex items-center gap-2 px-4 py-2 rounded-full bg-stone-800 text-stone-50 hover:bg-black transition shadow-sm"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
-                /></svg
-              ><span class="text-xs font-bold tracking-wider">FOCUS</span>
+            <button x-show="currentTab === 'pending' && items.length > 0" @click="enterFocusMode()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-stone-800 text-stone-50 hover:bg-black transition shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <span class="text-xs font-bold tracking-wider">FOCUS</span>
             </button>
-            <button
-              @click="refreshItems()"
-              class="p-2 rounded-full bg-white border border-stone-200 hover:bg-stone-50 transition shadow-sm text-stone-400 hover:text-stone-600"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
+            <button @click="refreshItems()" class="p-2 rounded-full bg-white border border-stone-200 hover:bg-stone-50 transition shadow-sm text-stone-400 hover:text-stone-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
           </div>
         </div>
 
+        <!-- Language Switcher -->
+        <div class="flex items-center gap-2 mb-6">
+          <template x-for="l in [{id:'all', n:'ALL'}, {id:'ja', n:'JA'}, {id:'en', n:'EN'}]">
+            <button 
+              @click="switchLang(l.id)"
+              class="px-3 py-1 rounded-md text-[10px] font-black tracking-tighter transition-all"
+              :class="currentLang === l.id ? 'bg-stone-800 text-stone-50 shadow-sm' : 'text-stone-400 hover:text-stone-600 hover:bg-stone-100'"
+              x-text="l.n"
+            ></button>
+          </template>
+        </div>
+
         <!-- Tabs -->
         <div class="flex gap-8 mb-12 border-b border-stone-100 pb-1">
-          <button
-            @click="switchTab('pending')"
-            class="text-sm font-bold tracking-widest uppercase pb-4 border-b-2 transition-all"
-            :class="currentTab === 'pending' ? 'text-stone-800 border-stone-800' : 'text-stone-400 border-transparent hover:text-stone-600'"
-          >
-            Inbox
-          </button>
-          <button
-            @click="switchTab('archived')"
-            class="text-sm font-bold tracking-widest uppercase pb-4 border-b-2 transition-all"
-            :class="currentTab === 'archived' ? 'text-stone-800 border-stone-800' : 'text-stone-400 border-transparent hover:text-stone-600'"
-          >
-            Archive
-          </button>
+          <button @click="switchTab('pending')" class="text-sm font-bold tracking-widest uppercase pb-4 border-b-2 transition-all" :class="currentTab === 'pending' ? 'text-stone-800 border-stone-800' : 'text-stone-400 border-transparent hover:text-stone-600'">Inbox</button>
+          <button @click="switchTab('archived')" class="text-sm font-bold tracking-widest uppercase pb-4 border-b-2 transition-all" :class="currentTab === 'archived' ? 'text-stone-800 border-stone-800' : 'text-stone-400 border-transparent hover:text-stone-600'">Archive</button>
         </div>
 
         <!-- List -->
         <div class="space-y-10">
           <template x-for="item in items" :key="item.id">
-            <div
-              :id="'card-' + item.id"
-              class="group relative bg-white rounded-2xl p-8 md:p-10 border border-stone-100 card-shadow hover:card-shadow-hover transition-all duration-500 ease-out"
-            >
-              <div class="absolute top-6 left-10 flex items-center gap-2">
-                <template x-if="item.status === 'queued'"
-                  ><span
-                    class="text-[10px] font-bold tracking-widest uppercase text-stone-300"
-                    >Queued</span
-                  ></template
-                >
-                <template x-if="item.status === 'processing'"
-                  ><span
-                    class="flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-blue-400"
-                    ><svg class="animate-spin h-3 w-3" viewBox="0 0 24 24">
-                      <circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                        fill="none"
-                      ></circle>
-                      <path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path></svg>
-                    Processing</span
-                  ></template
-                >
-                <template x-if="item.status === 'error'"
-                  ><span
-                    class="text-[10px] font-bold tracking-widest uppercase text-red-400"
-                    >Error</span
-                  ></template
-                >
+            <div :id="'card-' + item.id" class="group relative bg-white rounded-2xl p-8 md:p-10 border border-stone-100 card-shadow hover:card-shadow-hover transition-all duration-500 ease-out">
+              <!-- Status & Lang Badges -->
+              <div class="absolute top-6 left-10 flex items-center gap-3">
+                <span class="text-[9px] font-black px-1.5 py-0.5 rounded border border-stone-200 text-stone-400 uppercase tracking-tighter" x-text="item.lang"></span>
+                <template x-if="item.status === 'queued'"><span class="text-[10px] font-bold tracking-widest uppercase text-stone-300">Queued</span></template>
+                <template x-if="item.status === 'processing'">
+                  <span class="flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-blue-400">
+                    <svg class="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Processing
+                  </span>
+                </template>
+                <template x-if="item.status === 'error'"><span class="text-[10px] font-bold tracking-widest uppercase text-red-400">Error</span></template>
               </div>
-              <div
-                class="absolute top-6 right-6 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              >
-                <template
-                  x-if="currentTab === 'pending' && item.type === 'word'"
-                  ><button
-                    @click="regenerateItem(item)"
-                    :disabled="item.status === 'processing'"
-                    class="p-2 hover:bg-stone-100 text-stone-300 hover:text-accent rounded-full transition"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="h-5 w-5"
-                      :class="{'animate-spin-slow text-accent': item.status === 'processing'}"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                      />
-                    </svg></button
-                ></template>
-                <button
-                  @click="deleteItem(item.id)"
-                  class="p-2 hover:bg-red-50 text-stone-300 hover:text-red-500 rounded-full transition"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                    />
+
+              <!-- Actions -->
+              <div class="absolute top-6 right-6 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <template x-if="currentTab === 'pending' && item.type === 'word'">
+                  <button @click="regenerateItem(item)" :disabled="item.status === 'processing'" class="p-2 hover:bg-stone-100 text-stone-300 hover:text-accent rounded-full transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" :class="{'animate-spin-slow text-accent': item.status === 'processing'}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </template>
+                <button @click="deleteItem(item.id)" class="p-2 hover:bg-red-50 text-stone-300 hover:text-red-500 rounded-full transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 </button>
-                <button
-                  @click="archiveItem(item.id)"
-                  class="p-2 bg-stone-900 hover:bg-black text-stone-50 rounded-full transition shadow-lg"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    />
+                <button @click="archiveItem(item.id)" class="p-2 bg-stone-900 hover:bg-black text-stone-50 rounded-full transition shadow-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </button>
               </div>
+
+              <!-- Content -->
               <template x-if="item.type === 'word'">
                 <div class="mt-4">
-                  <h2
-                    class="text-5xl font-serif font-black text-stone-800 mb-4"
-                    x-text="item.content"
-                  ></h2>
-                  <template
-                    x-if="item.status === 'pending' || item.status === 'archived'"
-                    ><button
-                      @click="openMeaningModal(item)"
-                      class="group flex items-center gap-2 text-stone-500 font-serif italic hover:text-accent mb-8"
-                    >
-                      <span
-                        class="h-px w-6 bg-stone-300 group-hover:bg-accent"
-                      ></span
-                      ><span>View Meaning</span>
-                    </button></template
-                  >
-                  <template
-                    x-if="item.status === 'queued' || item.status === 'processing'"
-                    ><div
-                      class="h-6 w-32 bg-stone-50 rounded animate-pulse mb-8"
-                    ></div
-                  ></template>
+                  <h2 class="text-5xl font-serif font-black text-stone-800 mb-4" :class="item.lang === 'en' ? 'font-display italic tracking-tight' : 'font-serif'" x-text="item.content"></h2>
+                  <template x-if="item.status === 'pending' || item.status === 'archived'">
+                    <button @click="openMeaningModal(item)" class="group flex items-center gap-2 text-stone-500 font-serif italic hover:text-accent mb-8">
+                      <span class="h-px w-6 bg-stone-300 group-hover:bg-accent"></span>
+                      <span>View Meaning</span>
+                    </button>
+                  </template>
+                  <template x-if="item.status === 'queued' || item.status === 'processing'">
+                    <div class="h-6 w-32 bg-stone-50 rounded animate-pulse mb-8"></div>
+                  </template>
                   <div class="space-y-1">
                     <template x-for="(sent, index) in item.examples">
-                      <div
-                        class="group/line flex items-start gap-5 p-3 -mx-3 rounded-lg hover:bg-stone-50 transition"
-                      >
-                        <span
-                          class="text-sm font-display font-bold text-stone-300 mt-1 select-none"
-                          x-text="(index + 1).toString().padStart(2, '0')"
-                        ></span>
-                        <p
-                          class="text-lg md:text-xl text-stone-700 leading-relaxed font-serif"
-                          x-text="sent"
-                        ></p>
+                      <div class="group/line flex items-start gap-5 p-3 -mx-3 rounded-lg hover:bg-stone-50 transition">
+                        <span class="text-sm font-display font-bold text-stone-300 mt-1 select-none" x-text="(index + 1).toString().padStart(2, '0')"></span>
+                        <p class="text-lg md:text-xl text-stone-700 leading-relaxed" :class="item.lang === 'en' ? 'font-sans' : 'font-serif'" x-text="sent"></p>
                       </div>
                     </template>
                   </div>
                 </div>
               </template>
-              <template x-if="item.type === 'sentence'"
-                ><div
-                  class="pl-8 border-l-4 border-stone-200 mt-4 italic text-2xl font-serif text-stone-800 leading-loose"
-                >
-                  <p x-text="item.content"></p></div
-              ></template>
-              <div
-                class="mt-8 pt-6 border-t border-stone-100 text-[10px] font-bold text-stone-300 uppercase"
-                x-text="formatDate(item.created_at)"
-              ></div>
+              <template x-if="item.type === 'sentence'">
+                <div class="pl-8 border-l-4 border-stone-200 mt-4 italic text-2xl font-serif text-stone-800 leading-loose">
+                  <p x-text="item.content"></p>
+                </div>
+              </template>
+              <div class="mt-8 pt-6 border-t border-stone-100 text-[10px] font-bold text-stone-300 uppercase" x-text="formatDate(item.created_at)"></div>
             </div>
           </template>
 
-          <!-- Pagination Button -->
+          <!-- Pagination -->
           <div x-show="hasMore" class="flex justify-center pt-8">
-            <button
-              @click="loadMore()"
-              :disabled="loading"
-              class="px-8 py-3 rounded-full border border-stone-200 text-stone-500 text-xs font-bold tracking-widest uppercase hover:bg-stone-50 transition disabled:opacity-50"
-            >
+            <button @click="loadMore()" :disabled="loading" class="px-8 py-3 rounded-full border border-stone-200 text-stone-500 text-xs font-bold tracking-widest uppercase hover:bg-stone-50 transition disabled:opacity-50">
               <span x-show="!loading">Load More</span>
               <span x-show="loading">Loading...</span>
             </button>
@@ -386,105 +189,54 @@
       </div>
 
       <!-- Focus Mode Overlay -->
-      <div
-        x-show="focusMode"
-        x-transition.opacity
-        class="fixed inset-0 z-50 bg-stone-100/95 backdrop-blur-md flex flex-col justify-center items-center p-6"
-      >
-        <div
-          class="absolute top-8 left-0 w-full px-8 flex justify-between items-center"
-        >
-          <span class="text-sm font-bold text-stone-400 tracking-widest"
-            >FOCUS MODE</span
-          ><button
-            @click="exitFocusMode()"
-            class="text-stone-400 hover:text-stone-800 font-bold"
-          >
-            ESC
-          </button>
+      <div x-show="focusMode" x-transition.opacity class="fixed inset-0 z-50 bg-stone-100/95 backdrop-blur-md flex flex-col justify-center items-center p-6">
+        <div class="absolute top-8 left-0 w-full px-8 flex justify-between items-center">
+          <span class="text-sm font-bold text-stone-400 tracking-widest">FOCUS MODE</span>
+          <button @click="exitFocusMode()" class="text-stone-400 hover:text-stone-800 font-bold">ESC</button>
         </div>
         <div class="w-full max-w-2xl" x-show="items[focusIndex]">
-          <div
-            class="bg-white rounded-2xl p-12 shadow-2xl border border-stone-200"
-          >
+          <div class="bg-white rounded-2xl p-12 shadow-2xl border border-stone-200">
             <template x-if="items[focusIndex]">
               <div>
                 <template x-if="items[focusIndex].type === 'word'">
                   <div>
-                    <h2
-                      class="text-6xl font-serif font-black text-stone-800 mb-6"
-                      x-text="items[focusIndex].content"
-                    ></h2>
-                    <template x-if="items[focusIndex].status === 'pending'"
-                      ><button
-                        @click="openMeaningModal(items[focusIndex])"
-                        class="group flex items-center gap-2 text-xl text-stone-500 font-serif italic hover:text-accent mb-10"
-                      >
+                    <h2 class="text-6xl font-serif font-black text-stone-800 mb-6" :class="items[focusIndex].lang === 'en' ? 'font-display italic tracking-tight' : 'font-serif'" x-text="items[focusIndex].content"></h2>
+                    <template x-if="items[focusIndex].status === 'pending'">
+                      <button @click="openMeaningModal(items[focusIndex])" class="group flex items-center gap-2 text-xl text-stone-500 font-serif italic hover:text-accent mb-10">
                         <span>View Meaning</span>
-                      </button></template
-                    >
+                      </button>
+                    </template>
                     <div class="space-y-6">
-                      <template
-                        x-for="(sent, idx) in items[focusIndex].examples"
-                        ><div class="flex gap-4">
-                          <span
-                            class="text-stone-300 font-display font-bold"
-                            x-text="(idx+1).toString().padStart(2,'0')"
-                          ></span>
-                          <p
-                            class="text-2xl text-stone-800 font-serif leading-relaxed"
-                            x-text="sent"
-                          ></p></div
-                      ></template>
+                      <template x-for="(sent, idx) in items[focusIndex].examples">
+                        <div class="flex gap-4">
+                          <span class="text-stone-300 font-display font-bold" x-text="(idx+1).toString().padStart(2,'0')"></span>
+                          <p class="text-2xl text-stone-800 leading-relaxed" :class="items[focusIndex].lang === 'en' ? 'font-sans' : 'font-serif'" x-text="sent"></p>
+                        </div>
+                      </template>
                     </div>
                   </div>
                 </template>
-                <template x-if="items[focusIndex].type === 'sentence'"
-                  ><p
-                    class="text-3xl font-serif italic leading-loose text-stone-800"
-                    x-text="items[focusIndex].content"
-                  ></p
-                ></template>
+                <template x-if="items[focusIndex].type === 'sentence'">
+                  <p class="text-3xl font-serif italic leading-loose text-stone-800" x-text="items[focusIndex].content"></p>
+                </template>
               </div>
             </template>
           </div>
           <div class="mt-12 flex justify-center items-center gap-12">
             <div class="text-center">
-              <div
-                class="w-12 h-12 rounded-full border-2 border-stone-300 flex items-center justify-center mb-2 mx-auto text-stone-400 font-bold"
-                x-text="config.next[0].toUpperCase()"
-              ></div>
+              <div class="w-12 h-12 rounded-full border-2 border-stone-300 flex items-center justify-center mb-2 mx-auto text-stone-400 font-bold" x-text="config.next[0].toUpperCase()"></div>
               <span class="text-[10px] text-stone-400 uppercase">Skip</span>
             </div>
             <div class="text-center">
-              <div
-                @click="archiveItem(items[focusIndex].id)"
-                class="w-16 h-16 rounded-full bg-stone-800 flex items-center justify-center mb-2 mx-auto text-white shadow-lg cursor-pointer"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-8 w-8"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
+              <div @click="archiveItem(items[focusIndex].id)" class="w-16 h-16 rounded-full bg-stone-800 flex items-center justify-center mb-2 mx-auto text-white shadow-lg cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <span class="text-[10px] text-stone-800 font-bold uppercase"
-                >Archive</span
-              >
+              <span class="text-[10px] text-stone-800 font-bold uppercase">Archive</span>
             </div>
             <div class="text-center">
-              <div
-                class="w-12 h-12 rounded-full border-2 border-stone-300 flex items-center justify-center mb-2 mx-auto text-stone-400 font-bold"
-                x-text="config.prev[0].toUpperCase()"
-              ></div>
+              <div class="w-12 h-12 rounded-full border-2 border-stone-300 flex items-center justify-center mb-2 mx-auto text-stone-400 font-bold" x-text="config.prev[0].toUpperCase()"></div>
               <span class="text-[10px] text-stone-400 uppercase">Prev</span>
             </div>
           </div>
@@ -492,282 +244,79 @@
       </div>
 
       <!-- Meaning Modal -->
-      <div
-        x-show="showMeaningModal"
-        @click.self="closeMeaningModal()"
-        x-transition.opacity
-        class="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4"
-      >
-        <div
-          class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-8 relative max-h-[80vh] overflow-y-auto no-scrollbar"
-        >
-          <button
-            @click="closeMeaningModal()"
-            class="absolute top-4 right-4 text-stone-400 hover:text-stone-800"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
+      <div x-show="showMeaningModal" @click.self="closeMeaningModal()" x-transition.opacity class="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-8 relative max-h-[80vh] overflow-y-auto no-scrollbar">
+          <button @click="closeMeaningModal()" class="absolute top-4 right-4 text-stone-400 hover:text-stone-800">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-          <h3
-            class="text-2xl font-serif font-bold text-stone-800 mb-6"
-            x-text="activeMeaningItem?.content"
-          ></h3>
-          <div
-            class="prose prose-stone text-lg text-stone-600"
-            x-html="renderMarkdown(activeMeaningItem?.meaning || '')"
-          ></div>
+          <h3 class="text-2xl font-serif font-bold text-stone-800 mb-6" x-text="activeMeaningItem?.content"></h3>
+          <div class="prose prose-stone text-lg text-stone-600" x-html="renderMarkdown(activeMeaningItem?.meaning || '')"></div>
         </div>
       </div>
 
       <!-- Settings Modal -->
-      <div
-        x-show="showSettingsModal"
-        @click.self="closeSettingsModal()"
-        x-transition.opacity
-        class="fixed inset-0 z-[110] flex items-center justify-center bg-stone-100/90 backdrop-blur-lg p-6"
-      >
-        <div
-          class="bg-white rounded-2xl shadow-3xl max-w-2xl w-full p-10 relative max-h-[90vh] overflow-y-auto no-scrollbar"
-        >
-          <h2 class="text-3xl font-display font-bold text-stone-800 mb-2">
-            Settings
-          </h2>
-          <p class="text-stone-400 text-sm mb-8 font-serif italic">
-            Customizing Assistant & Interaction.
-          </p>
+      <div x-show="showSettingsModal" @click.self="closeSettingsModal()" x-transition.opacity class="fixed inset-0 z-[110] flex items-center justify-center bg-stone-100/90 backdrop-blur-lg p-6">
+        <div class="bg-white rounded-2xl shadow-3xl max-w-2xl w-full p-10 relative max-h-[90vh] overflow-y-auto no-scrollbar">
+          <h2 class="text-3xl font-display font-bold text-stone-800 mb-2">Settings</h2>
+          <p class="text-stone-400 text-sm mb-8 font-serif italic">Customizing Assistant & Interaction.</p>
           <div class="space-y-8">
+            <!-- AI Config -->
             <section>
-              <h3
-                class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4"
-              >
-                AI Configuration
-              </h3>
+              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">AI Configuration</h3>
               <div class="grid grid-cols-1 gap-4">
-                <input
-                  type="password"
-                  x-model="settings.OPENAI_API_KEY"
-                  placeholder="API Key"
-                  class="w-full p-3 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono outline-none"
-                />
-                <input
-                  type="text"
-                  x-model="settings.OPENAI_BASE_URL"
-                  placeholder="Base URL"
-                  class="w-full p-3 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono outline-none"
-                />
+                <input type="password" x-model="settings.OPENAI_API_KEY" placeholder="API Key" class="w-full p-3 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono outline-none" />
+                <input type="text" x-model="settings.OPENAI_BASE_URL" placeholder="Base URL" class="w-full p-3 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono outline-none" />
                 <div class="grid grid-cols-2 gap-4">
-                  <input
-                    type="text"
-                    x-model="settings.AI_MODEL"
-                    placeholder="Model"
-                    class="w-full p-3 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono outline-none"
-                  />
-                  <div
-                    class="flex items-center gap-3 px-3 bg-stone-50 border border-stone-200 rounded-lg"
-                  >
-                    <span class="text-[10px] font-bold text-stone-400 uppercase"
-                      >Temp</span
-                    >
-                    <input
-                      type="number"
-                      step="0.1"
-                      min="0"
-                      max="1"
-                      x-model="settings.AI_TEMPERATURE"
-                      class="w-full bg-transparent outline-none text-sm font-mono"
-                    />
+                  <input type="text" x-model="settings.AI_MODEL" placeholder="Model" class="w-full p-3 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono outline-none" />
+                  <div class="flex items-center gap-3 px-3 bg-stone-50 border border-stone-200 rounded-lg">
+                    <span class="text-[10px] font-bold text-stone-400 uppercase">Temp</span>
+                    <input type="number" step="0.1" min="0" max="1" x-model="settings.AI_TEMPERATURE" class="w-full bg-transparent outline-none text-sm font-mono" />
                   </div>
                 </div>
               </div>
             </section>
+            <!-- DB Config -->
             <section>
               <div class="flex justify-between items-center mb-4">
-                <h3
-                  class="text-xs font-bold tracking-widest text-stone-400 uppercase"
-                >
-                  Database Management
-                </h3>
-                <button
-                  @click="cleanupArchived()"
-                  class="text-[10px] text-red-500 font-bold hover:underline"
-                >
-                  CLEANUP OLD ARCHIVES (>30D)
-                </button>
+                <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase">Database Management</h3>
+                <button @click="cleanupArchived()" class="text-[10px] text-red-500 font-bold hover:underline">CLEANUP OLD ARCHIVES (>30D)</button>
               </div>
             </section>
+            <!-- Shortcuts -->
             <section>
-              <h3
-                class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4"
-              >
-                Shortcuts
-              </h3>
+              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Shortcuts</h3>
               <div class="grid grid-cols-2 gap-4">
-                <template
-                  x-for="key in ['KEY_ZEN_MODE', 'KEY_NEXT', 'KEY_PREV', 'KEY_ARCHIVE']"
-                >
-                  <div
-                    class="flex items-center gap-2 p-2 bg-stone-50 border border-stone-200 rounded-lg"
-                  >
-                    <span
-                      class="text-[9px] font-bold text-stone-400 uppercase w-12"
-                      x-text="key.replace('KEY_','')"
-                    ></span>
-                    <input
-                      type="text"
-                      x-model="settings[key]"
-                      class="w-full bg-transparent outline-none text-xs font-mono text-center"
-                    />
+                <template x-for="key in ['KEY_ZEN_MODE', 'KEY_NEXT', 'KEY_PREV', 'KEY_ARCHIVE']">
+                  <div class="flex items-center gap-2 p-2 bg-stone-50 border border-stone-200 rounded-lg">
+                    <span class="text-[9px] font-bold text-stone-400 uppercase w-12" x-text="key.replace('KEY_','')"></span>
+                    <input type="text" x-model="settings[key]" class="w-full bg-transparent outline-none text-xs font-mono text-center" />
                   </div>
                 </template>
               </div>
             </section>
+            <!-- Prompt JA -->
             <section>
-              <h3
-                class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4"
-              >
-                Prompt Template
-              </h3>
-              <textarea
-                x-model="settings.AI_PROMPT_TEMPLATE"
-                rows="8"
-                class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl font-mono text-xs outline-none"
-              ></textarea>
+              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Prompt (Japanese)</h3>
+              <textarea x-model="settings.AI_PROMPT_JA" rows="6" class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl font-mono text-xs outline-none"></textarea>
             </section>
+            <!-- Prompt EN -->
+            <section>
+              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Prompt (English)</h3>
+              <textarea x-model="settings.AI_PROMPT_EN" rows="6" class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl font-mono text-xs outline-none"></textarea>
+            </section>
+            <!-- Actions -->
             <div class="flex justify-between items-center pt-4">
-              <button
-                @click="resetSettings()"
-                class="text-stone-400 hover:text-stone-800 text-xs font-bold uppercase"
-              >
-                Reset
-              </button>
+              <button @click="resetSettings()" class="text-stone-400 hover:text-stone-800 text-xs font-bold uppercase">Reset</button>
               <div class="flex gap-4">
-                <button
-                  @click="closeSettingsModal()"
-                  class="px-6 py-2 rounded-full border border-stone-200 text-stone-500 text-xs font-bold"
-                >
-                  CANCEL
-                </button>
-                <button
-                  @click="saveSettings()"
-                  class="px-8 py-2 rounded-full bg-stone-900 text-white hover:bg-black text-xs font-bold shadow-lg"
-                >
-                  SAVE
-                </button>
+                <button @click="closeSettingsModal()" class="px-6 py-2 rounded-full border border-stone-200 text-stone-500 text-xs font-bold">CANCEL</button>
+                <button @click="saveSettings()" class="px-8 py-2 rounded-full bg-stone-900 text-white hover:bg-black text-xs font-bold shadow-lg">SAVE</button>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <script>
-      function miningApp() {
-          return {
-              items: [], loading: false, currentTab: 'pending', focusMode: false, focusIndex: 0, page: 1, hasMore: true,
-              showMeaningModal: false, activeMeaningItem: null, showSettingsModal: false, settings: {}, defaults: {},
-              config: {{ shortcuts | tojson }},
-
-              initApp() {
-                  this.fetchItems(); this.fetchSettings();
-                  setInterval(() => {
-                      if (this.currentTab === 'pending' && this.items.some(i => i.status === 'queued' || i.status === 'processing')) this.fetchItems(false, true);
-                  }, 3000);
-              },
-              async switchTab(tab) { this.currentTab = tab; this.items = []; this.page = 1; this.hasMore = true; await this.fetchItems(); },
-              async refreshItems() { this.items = []; this.page = 1; this.hasMore = true; await this.fetchItems(); },
-              async loadMore() { if (!this.loading && this.hasMore) { this.page++; await this.fetchItems(true, false); } },
-              async fetchItems(showLoading = true, isPolling = false) {
-                  if (showLoading && !isPolling) this.loading = true;
-                  try {
-                      const res = await fetch(`/api/items?status=${this.currentTab}&page=${this.page}&limit=20`);
-                      const newItems = await res.json();
-                      if (newItems.length < 20) this.hasMore = false;
-                      
-                      if (isPolling) {
-                          newItems.forEach(newItem => {
-                              const idx = this.items.findIndex(i => i.id === newItem.id);
-                              if (idx !== -1) this.items[idx] = { ...this.items[idx], ...newItem };
-                              else if (this.page === 1) this.items.unshift(newItem);
-                          });
-                      } else {
-                          if (this.page === 1) this.items = newItems;
-                          else this.items = [...this.items, ...newItems];
-                      }
-                  } catch (e) { console.error(e); } finally { this.loading = false; }
-              },
-              async archiveItem(id) {
-                  const card = document.getElementById('card-' + id);
-                  if (card) card.classList.add('fade-out');
-                  setTimeout(() => { 
-                      const idx = this.items.findIndex(i => i.id === id); 
-                      if (idx !== -1) this.items.splice(idx, 1); 
-                      if (this.focusMode && this.focusIndex >= this.items.length) this.focusIndex = Math.max(0, this.items.length - 1);
-                  }, 300);
-                  await fetch(`/api/archive/${id}`, { method: 'POST' });
-              },
-              async deleteItem(id) {
-                  document.getElementById('card-' + id)?.classList.add('fade-out');
-                  setTimeout(() => { const idx = this.items.findIndex(i => i.id === id); if (idx !== -1) this.items.splice(idx, 1); }, 300);
-                  await fetch(`/api/delete/${id}`, { method: 'DELETE' });
-              },
-              async regenerateItem(item) { try { await fetch(`/api/regenerate/${item.id}`, { method: 'POST' }); await this.fetchItems(false, true); } catch (e) { console.error(e); } },
-              async cleanupArchived() {
-                  if (confirm("Delete all archived items older than 30 days?")) {
-                      const res = await fetch('/api/cleanup?days=30', { method: 'POST' });
-                      const data = await res.json();
-                      alert(`Cleaned up ${data.deleted_count} items.`);
-                      if (this.currentTab === 'archived') this.refreshItems();
-                  }
-              },
-              openMeaningModal(item) { this.activeMeaningItem = item; this.showMeaningModal = true; },
-              closeMeaningModal() { this.showMeaningModal = false; this.activeMeaningItem = null; },
-              renderMarkdown(text) { return marked.parse(text || ''); },
-              enterFocusMode() { if (this.items.length > 0) { this.focusMode = true; this.focusIndex = 0; document.body.style.overflow = 'hidden'; } },
-              exitFocusMode() { this.focusMode = false; this.showMeaningModal = false; document.body.style.overflow = ''; },
-              async fetchSettings() {
-                  const res = await fetch('/api/settings');
-                  const data = await res.json();
-                  this.settings = { ...data.current };
-                  this.defaults = data.defaults;
-              },
-              async saveSettings() {
-                  const res = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ settings: this.settings }) });
-                  if (res.ok) { this.closeSettingsModal(); window.location.reload(); }
-              },
-              resetSettings() { if(confirm("Reset all settings?")) { this.settings = { ...this.defaults }; } },
-              openSettingsModal() { this.showSettingsModal = true; },
-              closeSettingsModal() { this.showSettingsModal = false; },
-              handleKeydown(e) {
-                  if (!this.focusMode && this.config.zen.includes(e.key)) { if (this.currentTab === 'pending' && this.items.length > 0) this.enterFocusMode(); return; }
-                  if (!this.focusMode) return;
-                  if (this.showMeaningModal || this.showSettingsModal) {
-                      if (e.key === 'Escape') { this.closeMeaningModal(); this.closeSettingsModal(); return; }
-                  }
-                  if (e.key === 'Escape' || this.config.zen.includes(e.key)) this.exitFocusMode();
-                  if (this.config.next.includes(e.key)) { if (this.focusIndex < this.items.length - 1) this.focusIndex++; }
-                  if (this.config.prev.includes(e.key)) { if (this.focusIndex > 0) this.focusIndex--; }
-                  if (this.config.archive.includes(e.key)) { if (this.items[this.focusIndex]) this.archiveItem(this.items[this.focusIndex].id); }
-              },
-              formatDate(dateStr) {
-                  if (!dateStr) return '';
-                  const date = new Date(dateStr.replace(' ', 'T') + 'Z');
-                  const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-                  return `${months[date.getMonth()]} ${date.getDate()} • ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-              }
-          }
-      }
-    </script>
   </body>
 </html>
