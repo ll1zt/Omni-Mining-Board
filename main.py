@@ -3,7 +3,6 @@ import json
 import aiosqlite
 import re
 import logging
-import os
 from datetime import datetime, timedelta
 from typing import List, Optional
 from contextlib import asynccontextmanager
@@ -14,9 +13,6 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 from openai import AsyncOpenAI
-from dotenv import load_dotenv
-
-load_dotenv()
 
 # ================= 日志配置 =================
 logging.basicConfig(
@@ -28,16 +24,17 @@ logger = logging.getLogger(__name__)
 
 DB_PATH = "mining.db"
 
-# --- 默认配置 ---
+# --- 默认配置 (初始值) ---
+# 用户首次启动时将使用这些值，后续修改将存储在数据库中
 DEFAULT_CONFIG = {
-    "OPENAI_API_KEY": os.getenv("OPENAI_API_KEY", ""),
-    "OPENAI_BASE_URL": os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
-    "AI_MODEL": os.getenv("AI_MODEL", "gpt-3.5-turbo"),
-    "AI_TEMPERATURE": float(os.getenv("AI_TEMPERATURE", "0")),
-    "KEY_NEXT": os.getenv("KEY_NEXT", "j,ArrowRight"),
-    "KEY_PREV": os.getenv("KEY_PREV", "k,ArrowLeft"),
-    "KEY_ARCHIVE": os.getenv("KEY_ARCHIVE", "Enter"),
-    "KEY_ZEN_MODE": os.getenv("KEY_ZEN_MODE", "z,Z"),
+    "OPENAI_API_KEY": "", # 默认为空，等待用户在设置页面填写
+    "OPENAI_BASE_URL": "https://api.openai.com/v1",
+    "AI_MODEL": "gpt-3.5-turbo",
+    "AI_TEMPERATURE": 0.0,
+    "KEY_NEXT": "j,ArrowRight",
+    "KEY_PREV": "k,ArrowLeft",
+    "KEY_ARCHIVE": "Enter",
+    "KEY_ZEN_MODE": "z,Z",
     "AI_PROMPT_JA": "你是一个日语学习助手。请针对单词「{word}」：\n1. 给出简短的中文含义。\n2. 生成 3 个日语例句（短句、长句、复杂句）。\n\n请严格按照以下 JSON 格式返回：\n{{\n    \"meaning\": \"中文含义\",\n    \"sentences\": [\"例句1\", \"例句2\", \"例句3\"]\n}}",
     "AI_PROMPT_EN": "You are an English learning assistant. For the word \"{word}\":\n1. Provide a concise Chinese meaning.\n2. Generate 3 English example sentences (simple, intermediate, complex).\n\nReturn strictly in this JSON format:\n{{\n    \"meaning\": \"Chinese meaning\",\n    \"sentences\": [\"Sentence 1\", \"Sentence 2\", \"Sentence 3\"]\n}}"
 }
@@ -52,6 +49,7 @@ def init_ai_client():
         logger.info("AI Client initialized.")
     else:
         client = None
+        logger.warning("AI Client not initialized. Please set API Key in Settings.")
 
 def detect_language(text: str) -> str:
     # 简单识别逻辑：含有假名则判定为日语
