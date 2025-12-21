@@ -88,13 +88,18 @@
         </div>
 
         <!-- Language Switcher -->
-        <div class="flex items-center gap-2 mb-6">
-          <template x-for="l in [{id:'all', n:'ALL'}, {id:'ja', n:'JA'}, {id:'en', n:'EN'}]">
+        <div class="flex items-center gap-2 mb-6" x-show="enabledLangs.length > 0">
+          <button 
+            @click="switchLang('all')"
+            class="px-3 py-1 rounded-md text-[10px] font-black tracking-tighter transition-all"
+            :class="currentLang === 'all' ? 'bg-stone-800 text-stone-50 shadow-sm' : 'text-stone-400 hover:text-stone-600 hover:bg-stone-100'"
+          >ALL</button>
+          <template x-for="l in enabledLangs" :key="l.code">
             <button 
-              @click="switchLang(l.id)"
-              class="px-3 py-1 rounded-md text-[10px] font-black tracking-tighter transition-all"
-              :class="currentLang === l.id ? 'bg-stone-800 text-stone-50 shadow-sm' : 'text-stone-400 hover:text-stone-600 hover:bg-stone-100'"
-              x-text="l.n"
+              @click="switchLang(l.code)"
+              class="px-3 py-1 rounded-md text-[10px] font-black tracking-tighter uppercase transition-all"
+              :class="currentLang === l.code ? 'bg-stone-800 text-stone-50 shadow-sm' : 'text-stone-400 hover:text-stone-600 hover:bg-stone-100'"
+              x-text="l.code"
             ></button>
           </template>
         </div>
@@ -277,14 +282,52 @@
                 </div>
               </div>
             </section>
-            <!-- DB Config -->
+            
+            <!-- Enabled Languages -->
+            <section>
+              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Enabled Languages</h3>
+              <div class="flex gap-4">
+                <template x-for="l in availableLangs" :key="l.code">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <div class="relative">
+                      <input type="checkbox" class="peer sr-only" :checked="(settings.ENABLED_LANGUAGES || '').includes(l.code)" @change="toggleLang(l.code)">
+                      <div class="w-10 h-6 bg-stone-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-stone-800"></div>
+                    </div>
+                    <span class="text-sm font-bold text-stone-600" x-text="l.label"></span>
+                  </label>
+                </template>
+              </div>
+            </section>
+
+            <!-- Prompt Configuration -->
+            <section>
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase">Prompt Template</h3>
+                <div class="flex gap-2">
+                  <template x-for="l in availableLangs" :key="l.code">
+                    <button 
+                      @click="editingPromptLang = l.code" 
+                      class="px-2 py-1 text-[10px] font-bold uppercase rounded border transition-colors"
+                      :class="editingPromptLang === l.code ? 'bg-stone-800 text-white border-stone-800' : 'text-stone-400 border-stone-200 hover:border-stone-400'"
+                      x-text="l.code"
+                    ></button>
+                  </template>
+                </div>
+              </div>
+              <textarea 
+                x-model="settings['AI_PROMPT_' + editingPromptLang.toUpperCase()]" 
+                rows="6" 
+                class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl font-mono text-xs outline-none"
+              ></textarea>
+            </section>
+
+            <!-- Database & Shortcuts -->
             <section>
               <div class="flex justify-between items-center mb-4">
                 <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase">Database Management</h3>
                 <button @click="cleanupArchived()" class="text-[10px] text-red-500 font-bold hover:underline">CLEANUP OLD ARCHIVES (>30D)</button>
               </div>
             </section>
-            <!-- Shortcuts -->
             <section>
               <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Shortcuts</h3>
               <div class="grid grid-cols-2 gap-4">
@@ -296,16 +339,7 @@
                 </template>
               </div>
             </section>
-            <!-- Prompt JA -->
-            <section>
-              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Prompt (Japanese)</h3>
-              <textarea x-model="settings.AI_PROMPT_JA" rows="6" class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl font-mono text-xs outline-none"></textarea>
-            </section>
-            <!-- Prompt EN -->
-            <section>
-              <h3 class="text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Prompt (English)</h3>
-              <textarea x-model="settings.AI_PROMPT_EN" rows="6" class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl font-mono text-xs outline-none"></textarea>
-            </section>
+
             <!-- Actions -->
             <div class="flex justify-between items-center pt-4">
               <button @click="resetSettings()" class="text-stone-400 hover:text-stone-800 text-xs font-bold uppercase">Reset</button>

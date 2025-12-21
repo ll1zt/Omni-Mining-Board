@@ -3,6 +3,12 @@ function miningApp(initialShortcuts) {
         items: [], loading: false, currentTab: 'pending', currentLang: 'all', focusMode: false, focusIndex: 0, page: 1, hasMore: true,
         showMeaningModal: false, activeMeaningItem: null, showSettingsModal: false, settings: {}, defaults: {},
         config: initialShortcuts,
+        // Settings UI state
+        editingPromptLang: 'ja',
+        availableLangs: [
+            {code: 'ja', label: 'Japanese'},
+            {code: 'en', label: 'English'}
+        ],
 
         initApp() {
             this.fetchItems(); this.fetchSettings();
@@ -10,6 +16,23 @@ function miningApp(initialShortcuts) {
                 if (this.currentTab === 'pending' && this.items.some(i => i.status === 'queued' || i.status === 'processing')) this.fetchItems(false, true);
             }, 3000);
         },
+        
+        // Helpers
+        get enabledLangs() {
+            const enabled = (this.settings.ENABLED_LANGUAGES || '').split(',').filter(Boolean);
+            return this.availableLangs.filter(l => enabled.includes(l.code));
+        },
+        
+        toggleLang(code) {
+            let current = (this.settings.ENABLED_LANGUAGES || '').split(',').filter(Boolean);
+            if (current.includes(code)) {
+                current = current.filter(c => c !== code);
+            } else {
+                current.push(code);
+            }
+            this.settings.ENABLED_LANGUAGES = current.join(',');
+        },
+
         async switchTab(tab) { this.currentTab = tab; this.items = []; this.page = 1; this.hasMore = true; await this.fetchItems(); },
         async switchLang(lang) { this.currentLang = lang; this.items = []; this.page = 1; this.hasMore = true; await this.fetchItems(); },
         async refreshItems() { this.items = []; this.page = 1; this.hasMore = true; await this.fetchItems(); },

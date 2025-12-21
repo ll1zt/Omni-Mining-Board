@@ -35,6 +35,7 @@ DEFAULT_CONFIG = {
     "KEY_PREV": "k,ArrowLeft",
     "KEY_ARCHIVE": "Enter",
     "KEY_ZEN_MODE": "z,Z",
+    "ENABLED_LANGUAGES": "ja,en",
     "AI_PROMPT_JA": "你是一个日语学习助手。请针对单词「{word}」：\n1. 给出简短的中文含义。\n2. 生成 3 个日语例句（短句、长句、复杂句）。\n\n请严格按照以下 JSON 格式返回：\n{{\n    \"meaning\": \"中文含义\",\n    \"sentences\": [\"例句1\", \"例句2\", \"例句3\"]\n}}",
     "AI_PROMPT_EN": "You are an English learning assistant. For the word \"{word}\":\n1. Provide a concise Chinese meaning.\n2. Generate 3 English example sentences (simple, intermediate, complex).\n\nReturn strictly in this JSON format:\n{{\n    \"meaning\": \"Chinese meaning\",\n    \"sentences\": [\"Sentence 1\", \"Sentence 2\", \"Sentence 3\"]\n}}"
 }
