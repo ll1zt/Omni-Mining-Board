@@ -59,11 +59,26 @@ function miningApp(initialShortcuts) {
         async archiveItem(id) {
             const card = document.getElementById('card-' + id);
             if (card) card.classList.add('fade-out');
-            setTimeout(() => { 
+            
+            // 乐观更新：先在前端移除，再发请求
+            setTimeout(async () => { 
                 const idx = this.items.findIndex(i => i.id === id);
                 if (idx !== -1) this.items.splice(idx, 1); 
-                if (this.focusMode && this.focusIndex >= this.items.length) this.focusIndex = Math.max(0, this.items.length - 1);
+                
+                // Zen Mode 逻辑修正
+                if (this.focusMode) {
+                    // 修正索引防止越界
+                    if (this.focusIndex >= this.items.length) {
+                        this.focusIndex = Math.max(0, this.items.length - 1);
+                    }
+                    // 如果当前页空了，且还有更多数据，自动加载下一页
+                    if (this.items.length === 0 && this.hasMore) {
+                        await this.loadMore();
+                        this.focusIndex = 0; // 重置索引到第一个
+                    }
+                }
             }, 300);
+            
             await fetch(`/api/archive/${id}`, { method: 'POST' });
         },
         async deleteItem(id) {
