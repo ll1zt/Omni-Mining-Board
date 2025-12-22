@@ -20,6 +20,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 复制项目代码和模板
 COPY main.py .
 COPY templates/ ./templates/
+COPY static/ ./static/
 
 # 暴露端口 (根据 main.py 中的配置)
 EXPOSE 5001
