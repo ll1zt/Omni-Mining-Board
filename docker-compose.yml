@@ -7,6 +7,5 @@ services:
     env_file:
       - .env
     volumes:
-      # 将宿主机的数据库文件挂载到容器内，确保数据持久化
       - ./mining.db:/app/mining.db
     restart: unless-stopped
